@@ -1,0 +1,20 @@
+# Example suite used to dogfood EvalFlow on its own repo (no LLM calls).
+suite:
+  id: evalflow-dogfood
+  test_dir: evals
+  trigger_paths:
+    - examples/prompts/
+  cost_per_case_usd: 0.001
+
+service:
+  url: http://localhost:8000
+  api_token: ""
+
+regression:
+  pass_rate_drop_pp: 3.0
+  latency_increase_pct: 20.0
+  cost_increase_pct: 20.0
+
+quarantine:
+  window: 5
+  fail_threshold: 2

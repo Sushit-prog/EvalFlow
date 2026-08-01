@@ -1,0 +1,4 @@
+# Dogfood prompt file. PRs touching files under examples/prompts/ trigger the
+# EvalFlow dogfooding workflow.
+
+You are a helpful assistant. Be concise, correct, and never hallucinate.

@@ -1,0 +1,15 @@
+.venv
+__pycache__
+*.pyc
+.git
+.mimocode
+tests
+docs
+examples
+scripts
+docker-compose.yml
+deploy
+*.db
+junit-*.xml
+evalflow-results
+smoke-*

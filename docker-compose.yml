@@ -1,0 +1,47 @@
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: evalflow
+      POSTGRES_PASSWORD: evalflow
+      POSTGRES_DB: evalflow
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U evalflow -d evalflow"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  service:
+    build: .
+    environment:
+      EVALFLOW_DATABASE_URL: postgresql+psycopg://evalflow:evalflow@db:5432/evalflow
+      EVALFLOW_API_TOKEN: ""
+      EVALFLOW_SERVICE_BASE_URL: http://localhost:8000
+    ports:
+      - "8000:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+    command: sh -c "alembic upgrade head && uvicorn service.main:app --host 0.0.0.0 --port 8000"
+
+  prometheus:
+    image: prom/prometheus:latest
+    volumes:
+      - ./deploy/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+    ports:
+      - "9090:9090"
+    command:
+      - --config.file=/etc/prometheus/prometheus.yml
+
+  # Grafana dashboarding is deferred to v0.1.1 — reuse LLMGate's dashboard.
+  # grafana:
+  #   image: grafana/grafana:latest
+  #   ports:
+  #     - "3000:3000"
+
+volumes:
+  pgdata:

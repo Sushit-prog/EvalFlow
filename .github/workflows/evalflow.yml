@@ -1,0 +1,30 @@
+name: EvalFlow (dogfood)
+
+on:
+  pull_request:
+    paths:
+      - "examples/prompts/**"
+      - "examples/evals/**"
+      - "action/**"
+      - "cli/**"
+      - "service/**"
+
+permissions:
+  contents: read
+  pull-requests: write
+
+jobs:
+  evalflow:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      # EvalFlow dogfooding itself: the action is this repo's own ./action.
+      - name: Run EvalFlow
+        uses: ./action
+        with:
+          config: examples/evalflow.yml
+          service_url: ${{ secrets.EVALFLOW_SERVICE_URL }}
+          api_token: ${{ secrets.EVALFLOW_API_TOKEN }}
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          fail_on_regression: "true"
